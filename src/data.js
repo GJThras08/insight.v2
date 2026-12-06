@@ -20,5 +20,12 @@ export const CHECKS = ["COMPLETE", "IN PROGRESS", "NOT STARTED", "NA"];
 
 export function average(numbers) {
   if (!numbers.length) return null;
-  return Math.round((numbers.reduce((sum, value) => sum + value, 0) / numbers.length) * 10) / 10;
+  return Math.round((numbers.reduce((sum, value) => sum + value, 0) / numbers.length) * 100) / 100;
+}
+
+// The rating for a practice is the number of the option chosen (1 to 4). Checklist practices have no rating.
+export function rating(practice, answer) {
+  if (practice.responseType !== "rubric") return null;
+  const value = Number(answer?.choice);
+  return value >= 1 && value <= 4 ? value : null;
 }

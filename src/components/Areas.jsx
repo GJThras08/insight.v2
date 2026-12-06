@@ -32,11 +32,22 @@ export default function Areas({ content, qsa, go }) {
       <Crumbs
         items={[
           { label: "Home", onClick: () => go("home") },
-          { label: "Assign QSA", onClick: () => go("assign") },
+          { label: "QSA", onClick: () => go("assign") },
           { label: QSA.name },
         ]}
       />
       <PageHead title={QSA.name} lede={QSA.date} />
+      {qsa.complete ? (
+        <div className="complete-banner">
+          <div>
+            <h2>{QSA.name} is complete</h2>
+            <p className="muted">All {content.areas.length} sections have been submitted.</p>
+          </div>
+          <button className="btn" type="button" onClick={() => go("reports")}>
+            View results
+          </button>
+        </div>
+      ) : null}
       <div className="summary">
         <span className="count">
           {submittedCount} of {content.areas.length} sections submitted

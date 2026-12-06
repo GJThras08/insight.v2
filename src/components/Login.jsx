@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { USERS } from "../data.js";
+import { Brand } from "./ui.jsx";
 
 export default function Login({ onLogin }) {
   const [username, setUsername] = useState("");
@@ -18,10 +19,9 @@ export default function Login({ onLogin }) {
 
   return (
     <div className="login-wrap">
+      <div className="login-grid">
       <form className="panel login" onSubmit={submit}>
-        <div className="brand">
-          <span className="brand-mark">I</span>INSIGHT
-        </div>
+        <Brand />
         <h1>Sign in</h1>
         <div className="field">
           <label htmlFor="username">Username</label>
@@ -54,6 +54,7 @@ export default function Login({ onLogin }) {
           Sign in
         </button>
       </form>
+      </div>
     </div>
   );
 }

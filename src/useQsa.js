@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { QSA, average } from "./data.js";
+import { QSA, average, rating } from "./data.js";
 
 const keyFor = (user) => `insight.beta.v1.${user}`;
 
@@ -67,7 +67,7 @@ export function useQsa(user, content) {
       progress,
       complete: areas.length > 0 && areas.every((area) => isSectionSubmitted(area.code)),
       overallScore: average(
-        all.filter((p) => p.responseType === "rubric" && answers[p.id]?.score).map((p) => answers[p.id].score)
+        all.map((p) => rating(p, answers[p.id])).filter((value) => value != null)
       ),
       writeAnswer: (id, patch) =>
         update((qsa) => ({ ...qsa, answers: { ...qsa.answers, [id]: { ...(qsa.answers[id] || {}), ...patch } } })),

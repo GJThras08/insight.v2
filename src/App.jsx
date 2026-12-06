@@ -65,7 +65,11 @@ export default function App() {
           go={go}
         />
       )}
-      {route.screen === "reports" && <Reports content={content} qsa={qsa} go={go} />}
+      {route.screen === "reports" && <Reports view="list" content={content} qsa={qsa} go={go} />}
+      {route.screen === "report" && <Reports view="qsa" content={content} qsa={qsa} go={go} />}
+      {route.screen === "reportSection" && (
+        <Reports view="section" content={content} qsa={qsa} areaCode={route.areaCode} go={go} />
+      )}
     </Shell>
   );
 }

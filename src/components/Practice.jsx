@@ -8,39 +8,38 @@ export default function Practice({ content, qsa, areaCode, index, go }) {
   const saved = qsa.answers[practice.id] || {};
   const rubric = practice.responseType === "rubric";
   const stat = qsa.progress(area.practices);
+  // A submitted section is read only: answers can be reviewed but not changed.
+  const locked = qsa.isSectionSubmitted(area.code);
 
   const [choice, setChoice] = useState(saved.choice ?? null);
-  const [score, setScore] = useState(saved.score ?? null);
   const [notes, setNotes] = useState(saved.notes ?? "");
   const [error, setError] = useState("");
 
   // Draft values are kept as the person works, so leaving and returning loses nothing.
   function pickChoice(value) {
+    if (locked) return;
     setChoice(value);
     setError("");
     qsa.writeAnswer(practice.id, { choice: value, notes });
   }
 
-  function changeScore(value) {
-    setScore(value);
-    setError("");
-    qsa.writeAnswer(practice.id, { score: value, notes });
-  }
-
   function changeNotes(value) {
+    if (locked) return;
     setNotes(value);
     qsa.writeAnswer(practice.id, { notes: value });
   }
 
   function next() {
-    const missing = rubric ? !choice || score == null : !choice;
-    if (missing) {
-      setError(
-        rubric ? "Select one description and move the rating slider to continue." : "Select a status to continue."
-      );
+    if (locked) {
+      if (index < area.practices.length - 1) go("practice", { areaCode, index: index + 1 });
+      else go("section", { areaCode });
       return;
     }
-    qsa.writeAnswer(practice.id, { choice, notes, score: rubric ? score : null, submitted: true });
+    if (!choice) {
+      setError(rubric ? "Select one description to continue." : "Select a status to continue.");
+      return;
+    }
+    qsa.writeAnswer(practice.id, { choice, notes, submitted: true });
 
     const lastIndex = area.practices.length - 1;
     const othersAnswered = area.practices.every((item) => item.id === practice.id || qsa.isAnswered(item.id));
@@ -63,8 +62,6 @@ export default function Practice({ content, qsa, areaCode, index, go }) {
     go("areas");
   }
 
-  const fill = score == null ? 0 : ((score - 1) / 9) * 100;
-
   return (
     <>
       <Crumbs
@@ -81,6 +78,7 @@ export default function Practice({ content, qsa, areaCode, index, go }) {
           </span>
           <Bar pct={stat.pct} />
           <span className="small muted">{stat.done} submitted</span>
+          {locked ? <span className="pill done">Submitted, review only</span> : null}
         </div>
         <div className="context">
           <div className="line">
@@ -95,7 +93,7 @@ export default function Practice({ content, qsa, areaCode, index, go }) {
       </div>
 
       <div className="practice-layout">
-        <div>
+        <div className="practice-main">
           <div className="section-label">{rubric ? "Select the description that fits" : "Select a status"}</div>
           {rubric ? (
             <div className="blocks">
@@ -107,6 +105,7 @@ export default function Practice({ content, qsa, areaCode, index, go }) {
                     key={label}
                     className={`block ${selected ? "selected" : ""}`}
                     type="button"
+                    disabled={locked}
                     aria-pressed={selected}
                     onClick={() => pickChoice(String(i + 1))}
                   >
@@ -123,6 +122,7 @@ export default function Practice({ content, qsa, areaCode, index, go }) {
                   key={label}
                   className={`check ${choice === label ? "selected" : ""}`}
                   type="button"
+                  disabled={locked}
                   aria-pressed={choice === label}
                   onClick={() => pickChoice(label)}
                 >
@@ -131,32 +131,6 @@ export default function Practice({ content, qsa, areaCode, index, go }) {
               ))}
             </div>
           )}
-
-          {rubric ? (
-            <section className="rating">
-              <div className="rating-head">
-                <h3>Rating</h3>
-                <div className={`score ${score == null ? "unset" : ""}`}>{score == null ? "–" : score}</div>
-              </div>
-              <input
-                className={`slider ${score == null ? "unset" : ""}`}
-                type="range"
-                min="1"
-                max="10"
-                step="1"
-                value={score ?? 5}
-                style={{ "--fill": `${fill}%` }}
-                aria-label="Rating from 1 to 10"
-                onChange={(event) => changeScore(Number(event.target.value))}
-              />
-              <div className="ticks" aria-hidden="true">
-                {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
-                  <span key={n}>{n}</span>
-                ))}
-              </div>
-              <p className="hint">Move the slider to set a score from 1 to 10.</p>
-            </section>
-          ) : null}
         </div>
 
         <aside className="notes">
@@ -165,6 +139,7 @@ export default function Practice({ content, qsa, areaCode, index, go }) {
             className="textarea"
             aria-label="Examples, Evidence, Notes"
             value={notes}
+            readOnly={locked}
             onChange={(event) => changeNotes(event.target.value)}
           />
         </aside>

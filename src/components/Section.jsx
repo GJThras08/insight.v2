@@ -8,9 +8,7 @@ export default function Section({ content, qsa, areaCode, go }) {
 
   function submit() {
     qsa.submitSection(area.code);
-    // The QSA is 100% only once every section is submitted.
-    const othersDone = content.areas.every((item) => item.code === area.code || qsa.isSectionSubmitted(item.code));
-    go(othersDone ? "reports" : "areas");
+    go("areas");
   }
 
   function startOver() {
@@ -48,9 +46,14 @@ export default function Section({ content, qsa, areaCode, go }) {
             Review answers
           </button>
           {submitted ? (
-            <button className="btn secondary" type="button" onClick={startOver}>
-              Start over
-            </button>
+            <>
+              <button className="btn secondary" type="button" onClick={startOver}>
+                Start over
+              </button>
+              <button className="btn" type="button" onClick={() => go("reportSection", { areaCode: area.code })}>
+                View results
+              </button>
+            </>
           ) : (
             <button className="btn" type="button" onClick={submit}>
               Submit {area.name}

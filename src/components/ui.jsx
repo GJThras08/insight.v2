@@ -1,5 +1,14 @@
 import { useEffect } from "react";
 
+export function Brand() {
+  return (
+    <div className="brand">
+      <img src="/brand/oask-network.png" alt="OASK network" />
+      <span className="wordmark">INSIGHT</span>
+    </div>
+  );
+}
+
 export function Bar({ pct, ok = false }) {
   return (
     <div className={`bar ${ok ? "ok" : ""}`} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
@@ -45,9 +54,7 @@ export function Shell({ user, onLogout, scrollKey, children }) {
     <>
       <header className="topbar">
         <div className="topbar-inner">
-          <div className="brand">
-            <span className="brand-mark">I</span>INSIGHT
-          </div>
+          <Brand />
           <div className="user">
             <span className="user-chip">{user}</span>
             <button className="btn secondary" type="button" onClick={onLogout}>
@@ -57,6 +64,10 @@ export function Shell({ user, onLogout, scrollKey, children }) {
         </div>
       </header>
       <main className="page">{children}</main>
+      <footer className="footer">
+        <img src="/brand/oregonask-logo.png" alt="OregonASK: Afterschool & Summer for Kids Network" />
+        <span>INSIGHT</span>
+      </footer>
     </>
   );
 }

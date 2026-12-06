@@ -9,8 +9,8 @@ export default function Assign({ qsa, go }) {
 
   return (
     <>
-      <Crumbs items={[{ label: "Home", onClick: () => go("home") }, { label: "Assign QSA" }]} />
-      <PageHead title="Assign QSA" lede="Open a QSA assigned to you." />
+      <Crumbs items={[{ label: "Home", onClick: () => go("home") }, { label: "QSA" }]} />
+      <PageHead title="QSA" lede="Open a QSA assigned to you." />
       <div className="cards">
         <button className={`card ${done ? "is-done" : ""}`} type="button" onClick={() => go("areas")}>
           <span className={`pill ${done ? "done" : ""}`}>{status}</span>
