@@ -1,7 +1,7 @@
 import { LEVELS, QSA, average, rating } from "../data.js";
 import { Bar, Crumbs, PageHead } from "./ui.jsx";
 
-export default function Reports({ content, qsa, go, view = "list", areaCode }) {
+export default function Reports({ content, qsa, go, view = "list", areaCode, assigned = null, meta = QSA }) {
   const homeCrumb = { label: "Home", onClick: () => go("home") };
   const listCrumb = { label: "Data Reports", onClick: () => go("reports") };
 
@@ -30,7 +30,7 @@ export default function Reports({ content, qsa, go, view = "list", areaCode }) {
       const { area, avg } = entry;
       return (
         <>
-          <Crumbs items={[homeCrumb, listCrumb, { label: QSA.name, onClick: () => go("report") }, { label: area.name }]} />
+          <Crumbs items={[homeCrumb, listCrumb, { label: meta.name, onClick: () => go("report") }, { label: area.name }]} />
           <PageHead title={area.name} lede={avg == null ? "Checklist only" : `Average ${avg} / 4`} />
           <div className="panel results-list">
             {area.practices.map((practice) => {
@@ -62,8 +62,8 @@ export default function Reports({ content, qsa, go, view = "list", areaCode }) {
   if (view === "qsa" && hasResults) {
     return (
       <>
-        <Crumbs items={[homeCrumb, listCrumb, { label: QSA.name }]} />
-        <PageHead title={QSA.name} lede={QSA.date} />
+        <Crumbs items={[homeCrumb, listCrumb, { label: meta.name }]} />
+        <PageHead title={meta.name} lede={meta.date} />
         <div className="panel" style={{ marginBottom: 28 }}>
           <span className={`pill ${complete ? "done" : ""}`}>{complete ? "Completed" : "In progress"}</span>
           <div className="score-hero" style={{ margin: "16px 0 0" }}>
@@ -107,37 +107,60 @@ export default function Reports({ content, qsa, go, view = "list", areaCode }) {
     );
   }
 
+  const items = assigned == null ? [QSA] : assigned;
+  if (!items.length) {
+    return (
+      <>
+        <Crumbs items={[homeCrumb, { label: "Data Reports" }]} />
+        <PageHead title="Data Reports" />
+        <div className="panel empty-state">
+          <h2>No QSA assigned yet</h2>
+          <p>Reports open once a manager assigns you a QSA and you submit a section.</p>
+        </div>
+      </>
+    );
+  }
+
   return (
     <>
       <Crumbs items={[homeCrumb, { label: "Data Reports" }]} />
       <PageHead title="Data Reports" />
       <div className="cards">
-        <button
-          className={`card ${complete ? "is-done" : hasResults ? "" : "is-locked"}`}
-          type="button"
-          disabled={!hasResults}
-          onClick={() => go("report")}
-        >
-          <span className={`pill ${complete ? "done" : ""}`}>
-            {complete ? "Completed" : hasResults ? "In progress" : "No results yet"}
-          </span>
-          <h2>{QSA.name}</h2>
-          <p>{QSA.date}</p>
-          <div className="meta">
-            {hasResults ? (
-              <>
-                <span>
-                  <strong>{overall ?? "–"}</strong> / 4
-                </span>
-                <span>
-                  {submittedCount} of {total} sections submitted
-                </span>
-              </>
-            ) : (
-              <span>Submit a section to see its results here.</span>
-            )}
-          </div>
-        </button>
+        {items.map((item) => {
+          const record = qsa.view(item.id);
+          const submittedHere = content.areas.filter((area) => record.isSectionSubmitted(area.code)).length;
+          const done = record.complete;
+          const hasResults = submittedHere > 0;
+          return (
+            <button
+              className={`card ${done ? "is-done" : hasResults ? "" : "is-locked"}`}
+              type="button"
+              key={item.id}
+              disabled={!hasResults}
+              onClick={() => go("report", { qsaId: item.id })}
+            >
+              <span className={`pill ${done ? "done" : ""}`}>
+                {done ? "Completed" : hasResults ? "In progress" : "No results yet"}
+              </span>
+              <h2>{item.name}</h2>
+              <p>{item.date}</p>
+              <div className="meta">
+                {hasResults ? (
+                  <>
+                    <span>
+                      <strong>{record.overallScore ?? "–"}</strong> / 4
+                    </span>
+                    <span>
+                      {submittedHere} of {content.areas.length} sections submitted
+                    </span>
+                  </>
+                ) : (
+                  <span>Submit a section to see its results here.</span>
+                )}
+              </div>
+            </button>
+          );
+        })}
       </div>
     </>
   );

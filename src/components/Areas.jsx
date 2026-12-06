@@ -1,12 +1,12 @@
 import { QSA } from "../data.js";
 import { Bar, Crumbs, PageHead } from "./ui.jsx";
 
-export default function Areas({ content, qsa, go }) {
+export default function Areas({ content, qsa, go, meta = QSA }) {
   const overall = qsa.progress(qsa.all);
   const submittedCount = content.areas.filter((area) => qsa.isSectionSubmitted(area.code)).length;
 
   function startOverQsa() {
-    if (!window.confirm(`Start over ${QSA.name}? All of your answers will be cleared.`)) return;
+    if (!window.confirm(`Start over ${meta.name}? All of your answers will be cleared.`)) return;
     qsa.clear(
       qsa.all.map((practice) => practice.id),
       content.areas.map((area) => area.code)
@@ -33,14 +33,14 @@ export default function Areas({ content, qsa, go }) {
         items={[
           { label: "Home", onClick: () => go("home") },
           { label: "QSA", onClick: () => go("assign") },
-          { label: QSA.name },
+          { label: meta.name },
         ]}
       />
-      <PageHead title={QSA.name} lede={QSA.date} />
+      <PageHead title={meta.name} lede={meta.date} />
       {qsa.complete ? (
         <div className="complete-banner">
           <div>
-            <h2>{QSA.name} is complete</h2>
+            <h2>{meta.name} is complete</h2>
             <p className="muted">All {content.areas.length} sections have been submitted.</p>
           </div>
           <button className="btn" type="button" onClick={() => go("reports")}>

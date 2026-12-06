@@ -1,7 +1,7 @@
 import { QSA } from "../data.js";
 import { Crumbs } from "./ui.jsx";
 
-export default function Section({ content, qsa, areaCode, go }) {
+export default function Section({ content, qsa, areaCode, go, meta = QSA }) {
   const area = content.areas.find((item) => item.code === areaCode);
   const submitted = qsa.isSectionSubmitted(area.code);
   const total = area.practices.length;
@@ -25,7 +25,7 @@ export default function Section({ content, qsa, areaCode, go }) {
       <Crumbs
         items={[
           { label: "Home", onClick: () => go("home") },
-          { label: QSA.name, onClick: () => go("areas") },
+          { label: meta.name, onClick: () => go("areas") },
           { label: area.name },
         ]}
       />

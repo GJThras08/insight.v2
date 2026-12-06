@@ -26,6 +26,30 @@ export function PageHead({ title, lede }) {
   );
 }
 
+export function Modal({ title, onClose, children }) {
+  useEffect(() => {
+    function onKey(event) {
+      if (event.key === "Escape") onClose();
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  return (
+    <div className="modal-back" onClick={onClose}>
+      <div className="modal" role="dialog" aria-modal="true" aria-label={title} onClick={(event) => event.stopPropagation()}>
+        <div className="modal-head">
+          <h2>{title}</h2>
+          <button className="btn ghost" type="button" onClick={onClose}>
+            Close
+          </button>
+        </div>
+        {children}
+      </div>
+    </div>
+  );
+}
+
 export function Crumbs({ items }) {
   return (
     <nav className="crumbs" aria-label="Breadcrumb">
@@ -45,7 +69,7 @@ export function Crumbs({ items }) {
   );
 }
 
-export function Shell({ user, onLogout, scrollKey, children }) {
+export function Shell({ user, role, onLogout, scrollKey, children }) {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [scrollKey]);
@@ -56,7 +80,7 @@ export function Shell({ user, onLogout, scrollKey, children }) {
         <div className="topbar-inner">
           <Brand />
           <div className="user">
-            <span className="user-chip">{user}</span>
+            <span className="user-chip">{role === "manager" ? `${user} · Manager` : user}</span>
             <button className="btn secondary" type="button" onClick={onLogout}>
               Log out
             </button>

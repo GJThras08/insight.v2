@@ -2,7 +2,7 @@ import { useState } from "react";
 import { CHECKS, LEVELS, QSA } from "../data.js";
 import { Bar, Crumbs } from "./ui.jsx";
 
-export default function Practice({ content, qsa, areaCode, index, go }) {
+export default function Practice({ content, qsa, areaCode, index, go, meta = QSA }) {
   const area = content.areas.find((item) => item.code === areaCode);
   const practice = area.practices[index];
   const saved = qsa.answers[practice.id] || {};
@@ -67,7 +67,7 @@ export default function Practice({ content, qsa, areaCode, index, go }) {
       <Crumbs
         items={[
           { label: "Home", onClick: () => go("home") },
-          { label: QSA.name, onClick: () => go("areas") },
+          { label: meta.name, onClick: () => go("areas") },
           { label: area.name },
         ]}
       />

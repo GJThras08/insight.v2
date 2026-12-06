@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { USERS } from "../data.js";
+import { findAccount } from "../accounts.js";
 import { Brand } from "./ui.jsx";
 
 export default function Login({ onLogin }) {
@@ -10,7 +10,7 @@ export default function Login({ onLogin }) {
   function submit(event) {
     event.preventDefault();
     const name = username.trim().toLowerCase();
-    if (USERS[name] !== password) {
+    if (!findAccount(name, password)) {
       setError("That username and password do not match.");
       return;
     }
